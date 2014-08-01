@@ -61,7 +61,7 @@ Ctrl-a Ctrl-c
 sudo /usr/local/pkg/graphite/bin/carbon-cache-all start
 
 ### Start collectd on thor
-sudo /usr/local/pkg/collectd/sbin/collectd
+sudo collectd
 
 ### Start nersc archiver daemons (as alistair)
 

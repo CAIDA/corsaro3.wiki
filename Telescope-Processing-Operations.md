@@ -14,6 +14,7 @@ cd marinda/conf
 marinda-gs
 
 Ctrl-a Ctrl-c
+cd marinda/conf
 marinda-ls
 ~~~
 

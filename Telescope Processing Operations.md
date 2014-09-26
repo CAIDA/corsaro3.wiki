@@ -45,15 +45,67 @@ metric-receiver-beanstalk.rb --carbon-port=2204 --carbon-instance=c
 metric-receiver-beanstalk.rb --carbon-port=2304 --carbon-instance=d
 ~~~
 
-### Start reporting/flowtuple processing on thor
+### Start flowtuple processing on loki
 
 ~~~
-screen -S edgard
-/usr/local/pkg/telescp/bin/corsaro-marinda-process.rb 2>&1 | tee -a /db/logs/telescp/corsaro/corsaro-processor.alpha.log
+screen -S corsaro
+corsaro-marinda-process.rb 2>&1 | tee -a /scratch/log/corsaro/corsaro.alpha.log
 Ctrl-a Ctrl-c
-/usr/local/pkg/telescp/bin/corsaro-marinda-process.rb 2>&1 | tee -a /db/logs/telescp/corsaro/corsaro-processor.bravo.log
+corsaro-marinda-process.rb 2>&1 | tee -a /scratch/log/corsaro/corsaro.bravo.log
+~~~
+
+~~~
+screen -S corsaro-historical
+corsaro-marinda-process.rb --historical 2>&1 | tee -a /scratch/log/corsaro/corsaro.alpha.log
 Ctrl-a Ctrl-c
-/usr/local/pkg/telescp/bin/corsaro-marinda-process.rb 2>&1 | tee -a /db/logs/telescp/corsaro/corsaro-processor.charlie.log
+corsaro-marinda-process.rb --historical 2>&1 | tee -a /scratch/log/corsaro/corsaro.bravo.log
+Ctrl-a Ctrl-c
+corsaro-marinda-process.rb --historical 2>&1 | tee -a /scratch/log/corsaro/corsaro.charlie.log
+Ctrl-a Ctrl-c
+corsaro-marinda-process.rb --historical 2>&1 | tee -a /scratch/log/corsaro/corsaro.delta.log
+~~~
+
+### Start charthouse telescope processing on loki
+
+~~~
+screen -S report
+report-marinda-process.rb --bigarray 2>&1 | tee -a /scratch/log/corsaro/report-realtime.alpha.log
+Ctrl-a Ctrl-c
+report-marinda-process.rb --bigarray 2>&1 | tee -a /scratch/log/corsaro/report-realtime.bravo.log
+~~~
+
+~~~
+screen -S report-historical
+report-marinda-process.rb --historical 2>&1 | tee -a /scratch/log/corsaro/report-historical.alpha.log
+Ctrl-a Ctrl-c
+report-marinda-process.rb --historical 2>&1 | tee -a /scratch/log/corsaro/report-historical.bravo.log
+Ctrl-a Ctrl-c
+report-marinda-process.rb --historical 2>&1 | tee -a /scratch/log/corsaro/report-historical.charlie.log
+Ctrl-a Ctrl-c
+report-marinda-process.rb --historical 2>&1 | tee -a /scratch/log/corsaro/report-historical.delta.log
+~~~
+
+### Start log processing on loki
+
+~~~
+screen -S log-processing
+wdcap-log-process.rb 2>&1 | tee -a /scratch/log/log-process/wdcap-log-process.log
+~~~
+
+### Start loki-thor archiver on loki
+
+~~~
+screen -S thor-archiver
+thor-marinda-archive.rb 2>&1 | tee -a /scratch/log/archiver/thor-archiver.log
+Ctrl-a Ctrl-c
+thor-marinda-archive.rb 2>&1 | tee -a /scratch/log/archiver/thor-archiver.bravo.log
+~~~
+
+### Start loki cleanup daemon
+
+~~~
+screen -S loki-cleanup
+loki-marinda-cleanup.rb 2>&1 | tee -a /scratch/log/archiver/loki-cleanup.log
 ~~~
 
 (Exit from su - telescp)
@@ -64,13 +116,13 @@ sudo /usr/local/pkg/graphite/bin/carbon-cache-all start
 ### Start collectd on thor
 sudo collectd
 
-### Start nersc archiver daemons (as alistair)
+### Start nersc archiver daemons on loki (as alistair)
 
 ~~~
 screen -S nerscd
-/usr/local/pkg/telescp/bin/start_nersc_marinda_put.sh alpha
+start_nersc_marinda_put.sh alpha
 Ctrl-a Ctrl-c
-/usr/local/pkg/telescp/bin/start_nersc_marinda_put.sh bravo
+start_nersc_marinda_put.sh bravo
 ~~~
 
 ## thor.caida.org Startup Guide [deprecated]

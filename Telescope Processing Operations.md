@@ -190,7 +190,7 @@ sudo /usr/local/pkg/graphite/bin/carbon-cache-all start
 ### Start memcached on charthouse
 
 ~~~
-sudo /usr/local/etc/rc.d/memcached start
+sudo memcached -l 127.0.0.202 -u www -m 4096 -I 128m -d
 ~~~
 
 ### Start apache on charthouse

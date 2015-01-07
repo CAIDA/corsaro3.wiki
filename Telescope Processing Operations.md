@@ -77,20 +77,46 @@ screen -S beanstalkd
 /usr/local/pkg/beanstalkd/bin/beanstalkd -l 192.172.226.3
 ~~~
 
-### (Re)start metric receivers on ion
+### Start tsmq-broker
 
 ~~~
-screen -xd grecv
+screen -S tsmq
+tsmq-broker -l 3600
 ~~~
-kill each one and restart, or in separate windows:
+
+### Start carbon cache daemons on ion
+
 ~~~
+ssh ion
+carbon-cache-all start
+~~~
+
+### (Re)start metric receivers on ion
+These **must** be restarted if beanstalk is restarted
+
+~~~
+ssh ion
+screen -S grecv
 metric-receiver-beanstalk.rb --carbon-port=2004 --carbon-instance=a
 metric-receiver-beanstalk.rb --carbon-port=2104 --carbon-instance=b
 metric-receiver-beanstalk.rb --carbon-port=2204 --carbon-instance=c
 metric-receiver-beanstalk.rb --carbon-port=2304 --carbon-instance=d
 ~~~
 
-###
+### Start tsmq-server on ion
+
+~~~
+ssh ion
+screen -S dbats
+tsmq-server -b tcp://192.172.226.3:7400 -l 3600 -t dbats -f updatable -p /scratch/caida/dbats/darknet.ucsd-nt.dbats
+~~~
+
+### Start apache on ion
+
+~~~
+ssh ion
+apachectl start
+~~~
 
 ### Start flowtuple processing on loki
 

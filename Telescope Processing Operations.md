@@ -1,10 +1,16 @@
 # Telescope Processing Operations
 
-## loki.caida.org Startup Guide
+## General Startup Guide
+
+This describes how to start everything needed for the Telescope processing pipeline. If only one machine has gone down (e.g. `thor`...) then these instructions will need to be adapted as some things can remain running on other machines.
+
+Commands are assumed to be run on `loki` unless otherwise mentioned.
 
 ~~~
+ssh loki
 sudo -u telescp su - telescp
 ~~~
+(this is aliased to `gotele` for `alistair`)
 
 ### Start marinda
 
@@ -16,6 +22,45 @@ marinda-gs
 Ctrl-a Ctrl-c
 cd /usr/local/pkg/marinda/
 marinda-ls
+~~~
+
+### Start marinda on thor
+
+~~~
+ssh thor
+gotele
+screen -S marinda
+cd ~telescp/marinda/conf
+marinda-ls
+~~~
+
+### Start marinda on odin
+
+~~~
+ssh odin
+sudo -u telescp -b /home/telescp/bin/odin-start-marinda.sh
+~~~
+
+### Queue any leftover capture files on odin
+
+~~~
+ssh odin
+sudo -u telescp /home/telescp/bin/submit-all-archived.sh
+~~~
+
+### Start the capture archiver on odin
+
+~~~
+ssh odin
+sudo -b /home/telescp/bin/wdcap-archive.san-us.sh
+~~~
+
+### Start capture process on odin
+**Note: Currently we are running the tracemq version of wdcap: (/home/alistair/tracemq/bin/wdcap)**
+
+~~~
+ssh odin
+sudo /usr/local/pkg/wdcap/bin/wdcap -c /usr/local/pkg/wdcap/conf/wdcap-san-us.conf
 ~~~
 
 ### Start capture-retrieval
@@ -44,6 +89,8 @@ metric-receiver-beanstalk.rb --carbon-port=2104 --carbon-instance=b
 metric-receiver-beanstalk.rb --carbon-port=2204 --carbon-instance=c
 metric-receiver-beanstalk.rb --carbon-port=2304 --carbon-instance=d
 ~~~
+
+###
 
 ### Start flowtuple processing on loki
 
@@ -124,6 +171,22 @@ start_nersc_marinda_put.sh alpha
 Ctrl-a Ctrl-c
 start_nersc_marinda_put.sh bravo
 ~~~
+
+### Start historical processing daemons on thor
+
+~~~
+gotele
+screen -S report-historical
+report-marinda-process.rb --historical 2>&1 | tee -a /db/logs/telescp/corsaro/report-historical.alpha.log
+Ctrl-a Ctrl-c
+report-marinda-process.rb --historical 2>&1 | tee -a /db/logs/telescp/corsaro/report-historical.bravo.log
+Ctrl-a Ctrl-c
+report-marinda-process.rb --historical 2>&1 | tee -a /db/logs/telescp/corsaro/report-historical.charlie.log
+Ctrl-a Ctrl-c
+report-marinda-process.rb --historical 2>&1 | tee -a /db/logs/telescp/corsaro/report-historical.delta.log
+~~~
+
+***
 
 ## thor.caida.org Startup Guide [deprecated]
 

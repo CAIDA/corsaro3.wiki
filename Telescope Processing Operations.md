@@ -118,7 +118,7 @@ ssh ion
 apachectl start
 ~~~
 
-### Start flowtuple processing on loki
+### Start flowtuple processing
 
 ~~~
 screen -S corsaro
@@ -138,7 +138,7 @@ Ctrl-a Ctrl-c
 corsaro-marinda-process.rb --historical 2>&1 | tee -a /scratch/log/corsaro/corsaro.delta.log
 ~~~
 
-### Start charthouse telescope processing on loki
+### Start charthouse telescope processing
 
 ~~~
 screen -S report
@@ -158,14 +158,14 @@ Ctrl-a Ctrl-c
 report-marinda-process.rb --historical 2>&1 | tee -a /scratch/log/corsaro/report-historical.delta.log
 ~~~
 
-### Start log processing on loki
+### Start log processing
 
 ~~~
 screen -S log-processing
 wdcap-log-process.rb 2>&1 | tee -a /scratch/log/log-process/wdcap-log-process.log
 ~~~
 
-### Start loki-thor archiver on loki
+### Start loki-thor archiver
 
 ~~~
 screen -S thor-archiver
@@ -181,10 +181,24 @@ screen -S loki-cleanup
 loki-marinda-cleanup.rb 2>&1 | tee -a /scratch/log/archiver/loki-cleanup.log
 ~~~
 
-(Exit from su - telescp)
-
 ### Start carbon caches on charthouse
+
+~~~
 sudo /usr/local/pkg/graphite/bin/carbon-cache-all start
+~~~
+
+### Start memcached on charthouse
+
+~~~
+sudo /usr/local/etc/rc.d/memcached start
+~~~
+
+### Start apache on charthouse
+**Note: You will need the SSL password to start apache**
+
+~~~
+sudo apachectl start
+~~~
 
 ### Start collectd on thor
 sudo collectd

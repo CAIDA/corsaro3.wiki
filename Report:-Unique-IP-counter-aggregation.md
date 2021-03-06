@@ -30,12 +30,12 @@ Cons:
  * resulting value has even less direct relationship to the raw unique IP address count, definitely only useful for relative comparisons
 
 #### Example
-(where N=30 and M=1) -- consider subnet `44.100.0.0/30`:
+(where N=30 and M=1) -- consider subnet `4.100.0.0/30`:
 
-  * if we observe address `44.100.0.0`, it is ignored
-  * if we observe address `44.100.0.1`, then we insert it into the set
-  * if we observe address `44.100.0.2`, it is ignored
-  * if we observe address `44.100.0.3`, it is ignored
+  * if we observe address `4.100.0.0`, it is ignored
+  * if we observe address `4.100.0.1`, then we insert it into the set
+  * if we observe address `4.100.0.2`, it is ignored
+  * if we observe address `4.100.0.3`, it is ignored
 
 So we are effectively "sampling" specific addresses from each /N subnet and ignoring all others, in the hope that will give us a representative view of spread of traffic across the entire address space.
 

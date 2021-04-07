@@ -23,6 +23,14 @@ Note two things in the example:
  1. src port is no longer included in the flow key (more on this later)
  2. the addition of `256`, which is the number of unique destination IPs in the subnet that saw a packet matching this flow description. Seeing 256 tells us that the sender covered the whole subnet. If we saw a small number instead, then they did not (but the specific addresses are still unlikely to matter in most cases).
 
+A similar principle applies to many of the other data fields that we were previously tracking in flowtuple3, such as TTL, source port or packet size. Specific values for these fields are only important if they occur all (or almost all) of the time across every packet that is seen for a subnet-flow. However, if the values are quite varied, then the individual values do not matter but the fact that the values vary is still worth recording.
+
+With this in mind, we now have a number of data fields where we record three things:
+ 1. the number of unique values seen for this data fields (much like we do with unique destination IP addresses)
+ 2. an array containing any data values which occur frequently for the flow
+ 3. an array containing the frequency at which the values shown in the preceding array occurred.
+
+Note that the indexing of the two arrays is consistent, i.e. the quantity at index 0 in the frequency array is the frequency of the value at index 0 in the data value array.
 
 ## Flowtuple 3
 

@@ -1,5 +1,29 @@
 ## Flowtuple 4
 
+The flowtuple4 format resulted from the realisation that the storage requirements of flowtuple3 files were not sustainable. The sheer quantity of flows that were being recorded, and the rate at which the number was growing, was identified as the primary cause of this problem.
+
+In flowtuple4, we address this by identifying flows using destination IP networks rather than individual destination IP addresses, i.e. destination IP addresses are masked to a parent subnet and that subnet address is used when deriving flow keys. The reasoning is that, in the telescope context, individual destination addresses have little meaning (aside from the range of addresses that are probed as part of a particular event) so creating individual flow entries for each address seen costs a lot of storage without adding much useful information. Instead, we can track the number of unique destination addresses seen for each subnet-flow and include that information in the final flowtuple record; this means we can retain the key information while reducing our number of flow records significantly in some cases.
+
+Example: consider a scanning process that sends the same TCP SYN packet to port 22 on all addresses within the 10.0.100.0/24 subnet.
+
+In flowtuple3, this would result in 256 flow entries with a lot of repeated information:
+```
+<timestamp>,<scanner IP>,10.0.100.0,<src port>,22,6 ....
+<timestamp>,<scanner IP>,10.0.100.1,<src port>,22,6 ....
+<timestamp>,<scanner IP>,10.0.100.2,<src port>,22,6 ....
+<timestamp>,<scanner IP>,10.0.100.3,<src port>,22,6 ....
+<timestamp>,<scanner IP>,10.0.100.4,<src port>,22,6 ....
+```
+
+In flowtuple4, this would become a single flow entry:
+```
+<timestamp>,<scanner IP>,10.0.100.0,22,6,256 ....
+```
+Note two things in the example:
+ 1. src port is no longer included in the flow key (more on this later)
+ 2. the addition of `256`, which is the number of unique destination IPs in the subnet that saw a packet matching this flow description. Seeing 256 tells us that the sender covered the whole subnet. If we saw a small number instead, then they did not (but the specific addresses are still unlikely to matter in most cases).
+
+
 ## Flowtuple 3
 
 The flowtuple3 format was created alongside corsaro3. The goal was to take the existing flowtuple2 record format and expand it to include additional fields that could be valuable to users of the flowtuple data.

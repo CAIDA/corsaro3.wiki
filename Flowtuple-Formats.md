@@ -35,6 +35,20 @@ With this in mind, we now have a number of data fields where we record three thi
 
 Note that the indexing of the two arrays is consistent, i.e. the quantity at index 0 in the frequency array is the frequency of the value at index 0 in the data value array.
 
+#### Required frequencies
+To be considered a "frequently occurring" value, the value must be seen in at least 20% of packets that are matched to a given flow. However, for flows where the packet count is low, we increase this ratio to compensate for the low sample size.
+
+The following table should explain the algorithm we use to determine if a value is frequent or not:
+
+| Total Flow Packets | Minimum Ratio |
+| ------------------ | -------------- |
+| 1 - 4 | 1.0 |
+| 5 - 6 | 0.5 |
+| 7 - 14 | 0.33 |
+| 15 + | 0.2 |
+
+If there are 4 or less packets in a flow, then all packets must have the same data field value for that value to be considered frequent. If there are 10 packets in a flow, then a data field value is frequent if at least 4 packets have it (10 * 0.33 == 3.33, rounded up). If a flow has 24 packets, the required number of matching packets is 5 (24 * 0.2 == 4.8, rounded up).
+
 ### Remaining data fields
 
 For a few fields, we decided that it was not worth the processing effort of recording the range of individual observed values and their frequencies, but we still wanted to record something in case that information was useful at some later point. For those fields, we simply report the value that was observed for the first packet that matched the flow description.

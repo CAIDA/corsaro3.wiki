@@ -32,6 +32,42 @@ With this in mind, we now have a number of data fields where we record three thi
 
 Note that the indexing of the two arrays is consistent, i.e. the quantity at index 0 in the frequency array is the frequency of the value at index 0 in the data value array.
 
+For a few fields, we decided that it was not worth the processing effort of recording the range of individual observed values and their frequencies, but we still wanted to record something in case that information was useful at some later point. For those fields, we simply report the value that was observed for the first packet that matched the flow description.
+
+Finally, there are a handful of data fields that are derived by cross-referencing the source IP against other databases to add extra information (e.g. geo-location and ASN). As we are still dividing flows by individual source IPs, these fields are unchanged in flowtuple4.
+
+For flowtuple4, we have retained the Avro format but we now using the following schema:
+
+| Field Name | Type | Role | Notes |
+| ---------- | ---- | ---- | ----- |
+| time | long | Key | Timestamp of the interval that this flowtuple belongs to |
+| src_ip | long | Key | Source IP address, as an integer |
+| dst_net | long | Key | The destination IP network, as an integer |
+| dst_port | long | Key | The destination port for TCP and UDP flows, (type << 8) + code for ICMP flows |
+| protocol | int | Key | The transport protocol used, e.g. 6 = TCP, 17 = UDP |
+| packet_cnt | long | Counter | Number of packets seen in this interval that match this flow description |
+| uniq_dst_ips | long | Counter | Number of unique destination IPs seen for this flow |
+| uniq_pkt_sizes | long | Counter | Number of unique packet sizes seen for this flow |
+| uniq_ttls | long | Counter | Number of unique IP TTLs seen for this flow |
+| uniq_src_ports | long | Counter | Number of unique source ports seen for this flow (TCP and UDP only) |
+| uniq_tcp_flags | long | Counter | Number of unique TCP flag combinations seen for this flow (TCP only) |
+| first_syn_length | int | First | Only applies to TCP flows; the size of the TCP header (e.g. doff * 5) for the first observed packet |
+| first_tcp_rwin | int | First | Only applies to TCP flows; the receive window announced in the first observed TCP SYN packet |
+| common_pktsizes | array(long) | Observed Values | Array containing packet sizes that were frequently observed for this flow |
+| common_pktsize_freqs | array(long) | Frequencies | Array containing frequencies for packet sizes listed in common_pktsizes array |
+| common_ttls | array(long) | Observed Values | Array containing IP TTLs that were frequently observed for this flow |
+| common_ttl_freqs | array(long) | Frequencies | Array containing frequencies for IP TTLs listed in common_ttls array |
+| common_srcports | array(long) | Observed Values | Array containing TCP/UDP source ports that were frequently observed for this flow |
+| common_srcport_freqs | array(long) | Frequencies | Array containing frequencies for IP TTLs listed in common_srcports array |
+| common_tcpflags | array(long) | Observed Values | Array containing TCP flag combinations that were frequently observed for this flow |
+| common_tcpflag_freqs | array(long) | Frequencies | Array containing frequencies for TCP flags listed in common_tcpflags array |
+| maxmind_continent | string | Derived from Source IP | Geo-location of the source IP address, according to Maxmind (continent level) |
+| maxmind_country | string | Derived from Source IP | Geo-location of the source IP address, according to Maxmind (country level) |
+| netacq_continent | string | Derived from Source IP | Geo-location of the source IP address, according to Netacq-Edge (continent level) |
+| netacq_country | string | Derived from Source IP | Geo-location of the source IP address, according to Netacq-Edge (country level) |
+| prefix2asn | long | Derived from Source IP | ASN that the source IP address belongs to, according to the `prefix2asn` dataset |
+
+
 ## Flowtuple 3
 
 The flowtuple3 format was created alongside corsaro3. The goal was to take the existing flowtuple2 record format and expand it to include additional fields that could be valuable to users of the flowtuple data.

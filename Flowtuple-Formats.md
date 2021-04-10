@@ -126,3 +126,62 @@ The flowtuple plugin for corsaro3 will still generate files using the flowtuple3
 Much of our supporting tools and APIs for dealing with flowtuple data have been written to work with flowtuple3 data -- for instance, the pyspark API in `stardust-tools` is written for flowtuple3 Avro files.
 
 ## Flowtuple 2
+
+Flowtuple2 refers to the format that was used to encode flowtuple records captured using corsaro2. Flowtuple2 is a simple packed binary format that was designed by Alistair specifically for storing long-term flowtuple data from the telescope.
+
+Flowtuple2 is very space-efficient (especially when the flowtuples are properly sorted and compressed) and is relatively simple to generate. However, it can only be read (or written) using software that is written to use our libcorsaro v2 library and thus is not easy to integrate with modern big-data processing engines (such as Spark/Hadoop). This means we had to do development work any time we wanted to perform new types of analysis on the collected data.
+
+In flowtuple2, the reporting interval is set to 1 minute, i.e. all flows observed are written to the output file every minute. Output files are rotated every hour, so there are up to 60 intervals worth of data in each file. More recent flowtuple2 files therefore can be quite large.
+
+Because flowtuple2 collection has been running for a number of years, we currently have a large archive of historical flowtuple data that is in this format. The plan is to convert (some of) this data into the more processing friendly flowtuple4 format, but until then we will still need to have software available that can read and process the flowtuple2 format.
+
+### Flowtuple2 file structure
+
+The flowtuple2 file begins with a custom header and ends with a trailer which contain various pieces of meta-data about the data collection process. Between those, the record sets for each interval will appear in chronological order.
+
+Each interval within a flowtuple2 file is bookended by an special record that indicates the start or end of the interval (as well as the interval timestamp). Within that, the flowtuples are divided into one of three classes, again each bookended with class start and end records. The classes are "backscatter", "ICMP request" and "other". Each flowtuple itself is a record within its corresponding class structure.
+
+With all that in mind, the structure of a flowtuple2 file will look something like:
+```
+FLOWTUPLE HEADER
+INTERVAL START 0 <interval timestamp 1>
+  CLASS START BACKSCATTER <number of flowtuples>
+    [backscatter flowtuple 1]
+    [backscatter flowtuple 2]
+    ...
+    [backscatter flowtuple N]
+  CLASS END BACKSCATTER
+  CLASS START ICMPREQ <number of flowtuples>
+    [icmpreq flowtuple 1]
+    [icmpreq flowtuple 2]
+    ...
+    [icmpreq flowtuple N]
+  CLASS END ICMPREQ
+  CLASS START OTHER <number of flowtupels>
+    [other flowtuple 1]
+    [other flowtuple 2]
+    ...
+    [other flowtuple N]
+  CLASS END OTHER
+INTERVAL END 0
+INTERVAL START 1 <interval timestamp 2>
+... etc. etc.
+INTERVAL END 59
+FLOWTUPLE TRAILER
+```
+
+### Flowtuple File Format
+
+Thankfully, documentation of the binary file format already exists at https://www.caida.org/tools/measurement/corsaro/docs/formats.html 
+
+### Reading flowtuple2 files
+
+Using existing tools: you will need to install the `v2` branch of corsaro to be able to read flowtuple2 files using the tools that already exist (such as `cors2ascii`). Your best bet will be to install corsaro2 as per https://www.caida.org/tools/measurement/corsaro/docs/quickstart.html and go from there.
+
+Note that corsaro2 and corsaro3 cannot co-exist on the same host, which can be quite a nuisance.
+
+There is also the [libflowtuple library](https://github.com/CAIDA/libflowtuple) that was written by Mark Weiman to assist with large-scale processing of flowtuple2 files. This also includes a couple of basic tools, and can be used to write custom flowtuple2 processing code. libflowtuple can be installed on the same host as corsaro3 and play nicely, but doesn't quite have the same level of documentation and packaging as corsaro2 does (yet).
+
+ 
+
+ 

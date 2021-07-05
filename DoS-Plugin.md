@@ -52,8 +52,7 @@ The configuration options that are supported by the DoS plugin are.
 
 ### Output
 
-The DoS plugin produces two sets of output, which by default it writes to files on disk using the Avro format. These are a) a list of the observed attacks during each "interval" (where interval is defined by your global corsaro3 configuration) and b) a set of flowtuples describing the packets that were received during the attacks.
-
+By default, the DoS plugin writes details about each observed attack to files on disk using the Avro format. Writing occurs on each interval boundary, and all attacks that were active during the interval have their cumulative statistics written for that interval (i.e. if an attack spans 2 intervals, the packet count that is written for the second interval is the sum of the packet count for both intervals).
 #### Attack Output
 
 The following fields are used when describing an observed DoS attack (in the order that they appear):
@@ -64,8 +63,7 @@ initial_packet_len:            The size of the first packet observed as part of 
 target_ip:                     The IP address of the address that was the target of the DoS attack (i.e. the source address of
                                the observed packets). Encoded as a 32 bit integer.
 target_protocol:               The transport protocol used for the attack (1 = ICMP, 6 = TCP, 17 = UDP).
-attacker_ip_cnt:               The number of IPs in our monitored network that received packets from the victim (i.e. the number
-                               of unique destination IPs seen during this attack).
+attacker_slash16_cnt:          The number of distinct /16 subnets in our monitored network that received packets from the victim.
 attack_port_cnt:               The number of unique source ports used by the attacker (i.e. the number of unique destination ports
                                seen on received packets attributed to this attack).
 target_port_cnt:               The number of unique ports that were targeted on the victim (i.e. the number of unique source ports
@@ -80,11 +78,19 @@ start_time_sec:                The seconds portion of the Unix timestamp of the 
 start_time_usec:               The microseconds portion of the Unix timestamp of the first packet attributed to this attack.
 latest_time_sec:               The seconds portion of the Unix timestamp of the last packet attributed to this attack.
 latest_time_usec:              The microseconds portion of the Unix timestamp of the last packet attributed to this attack.
+first_attack_port:             The source port that was used by the first packet that was attributed to this attack.
+first_target_port:             The destination port that was used by the first packet that was attributed to this attack.
+maxmind_continent:             The continent where the target IP address is located, according to Maxmind geo-location data.
+maxmind_country:               The country where the target IP address is located, according to Maxmind geo-location data.
 initial_packet:                A binary blob containing the entire contents of the first packet attributed to this attack,
                                including link layer headers.
 ```
 
-#### Attack Flows
+#### Attack Flows (Deprecated)
+
+An older version of the DoS plugin also recorded the entire set of flowtuples that were observed for each attack. We have disabled this feature because the storage requirements outweighed the value of this information, but I'll leave these notes here in case anyone has reason to look over the handful of files that we did collect previously.
+
+---
 
 The attack flowtuples reported here are described using a custom 7-tuple of (interval, source IP, source port, dest IP, dest port, protocol, packet size). For each attack reported, we write the corresponding flowtuples to the `dosflows` output file for potential further analysis.
 

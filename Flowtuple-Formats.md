@@ -87,6 +87,8 @@ For flowtuple4, we have retained the Avro format but we now using the following 
 | netacq_continent | string | Derived from Source IP | Geo-location of the source IP address, according to Netacq-Edge (continent level) |
 | netacq_country | string | Derived from Source IP | Geo-location of the source IP address, according to Netacq-Edge (country level) |
 | prefix2asn | long | Derived from Source IP | ASN that the source IP address belongs to, according to the `prefix2asn` dataset |
+| spoofed_packet_cnt | long | Counter | Number of packets where the source IP address was inferred to be spoofed |
+| masscan_packet_cnt | long | Counter | Number of packets that were inferred to be sent by the masscan tool |
 
 
 ## Flowtuple 3
